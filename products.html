@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Messenger Demo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Messenger (Socket.IO)</h1>
+
+    <div class="controls">
+      <input id="name" placeholder="Tu nombre" />
+      <input id="room" placeholder="Sala (ej: general)" />
+      <button id="join">Conectar / Unirse</button>
+    </div>
+
+    <div id="chat" class="chat hidden">
+      <div id="messages" class="messages"></div>
+
+      <form id="msgForm">
+        <input id="msgInput" autocomplete="off" placeholder="Escribe un mensaje..." />
+        <button>Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    const nameInput = document.getElementById('name');
+    const roomInput = document.getElementById('room');
+    const joinBtn = document.getElementById('join');
+    const chatDiv = document.getElementById('chat');
+    const messagesDiv = document.getElementById('messages');
+    const msgForm = document.getElementById('msgForm');
+    const msgInput = document.getElementById('msgInput');
+
+    let currentRoom = null;
+
+    function appendMessage(text, cls = '') {
+      const el = document.createElement('div');
+      el.className = 'message ' + cls;
+      el.textContent = text;
+      messagesDiv.appendChild(el);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    joinBtn.addEventListener('click', () => {
+      const user = nameInput.value.trim() || 'Anon';
+      const room = (roomInput.value.trim() || 'general');
+      currentRoom = room;
+      socket.emit('join', room);
+      chatDiv.classList.remove('hidden');
+      appendMessage(`Conectado como "${user}" a "${room}"`, 'system');
+    });
+
+    socket.on('system', (obj) => {
+      const text = obj && obj.text ? obj.text : JSON.stringify(obj);
+      appendMessage(text, 'system');
+    });
+
+    socket.on('message', (msg) => {
+      const time = new Date(msg.ts).toLocaleTimeString();
+      appendMessage(`[${time}] ${msg.user || 'Anon'}: ${msg.text}`);
+    });
+
+    msgForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!currentRoom) return appendMessage('Primero conéctate a una sala', 'system');
+      const text = msgInput.value.trim();
+      if (!text) return;
+      const user = nameInput.value.trim() || 'Anon';
+      socket.emit('message', { room: currentRoom, user, text });
+      msgInput.value = '';
+    });
+  </script>
+</body>
+</html>

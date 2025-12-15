@@ -1,0 +1,32 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #222;
+  margin: 0;
+  padding: 20px;
+}
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  background: white;
+  padding: 16px;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+.controls { display:flex; gap:8px; margin-bottom:12px; }
+.controls input { padding:8px; flex:1; }
+.controls button { padding:8px 12px; }
+.chat.hidden { display:none; }
+.messages {
+  height: 320px;
+  overflow-y: auto;
+  border: 1px solid #eee;
+  padding: 8px;
+  margin-bottom:8px;
+  background:#fafafa;
+}
+.message { padding:4px 6px; margin-bottom:4px; }
+.message.system { color:#666; font-style:italic; }
+form { display:flex; gap:8px; }
+form input { flex:1; padding:8px; }
+form button { padding:8px 12px; }
